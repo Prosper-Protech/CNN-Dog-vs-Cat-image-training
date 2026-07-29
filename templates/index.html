@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prosper Pet Classifier</title>
+    <meta name="description" content="Minimalist Dog vs Cat Image Classifier">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Navigation Header -->
+        <header class="navbar">
+            <div class="logo">
+                <span>PET CLASSIFIER BY PROSPER NJI</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#classifier" class="active">Predictor</a>
+                <a href="#analytics">Analytics</a>
+                <a href="#history">History</a>
+                <a href="#docs">Documentation</a>
+            </nav>
+        </header>
+
+        <!-- Main Hero & Classifier Section -->
+        <main id="classifier" class="hero-section">
+            <div class="hero-header">
+                <h1>Classification System</h1>
+                <p>Upload a dog or cat photo for analysis.</p>
+            </div>
+
+            <div class="classifier-grid">
+                <!-- Dropzone Uploader Card -->
+                <div class="card upload-card">
+                    <div class="card-header">
+                        <h3>Upload Image</h3>
+                        <span class="text-muted">JPG, PNG</span>
+                    </div>
+
+                    <form id="uploadForm" class="upload-form">
+                        <div id="dropzone" class="dropzone">
+                            <input type="file" id="imageInput" name="file"
+                                accept="image/jpeg,image/png,image/jpg,image/bmp" hidden>
+
+                            <div id="dropzoneContent" class="dropzone-content">
+                                <div class="upload-icon-wrapper">
+                                    +
+                                </div>
+                                <h4>SELECT OR DRAG IMAGE</h4>
+                                <span class="file-limits">MAX 16 MB</span>
+                            </div>
+
+                            <div id="imagePreviewContainer" class="preview-container hidden">
+                                <img id="imagePreview" src="" alt="Selected Preview">
+                                <button type="button" id="removeImageBtn" class="btn-remove" title="Remove image">
+                                    X
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="predictBtn" class="btn btn-primary btn-block" disabled>
+                            ANALYZE
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Prediction Results Card -->
+                <div class="card result-card">
+                    <div class="card-header">
+                        <h3>Result</h3>
+                        <span id="modelStatusBadge" class="badge badge-success">ONLINE</span>
+                    </div>
+
+                    <div id="placeholderState" class="result-placeholder">
+                        <h4>AWAITING INPUT</h4>
+                        <p>Upload an image to begin.</p>
+                    </div>
+
+                    <div id="loadingState" class="result-loading hidden">
+                        <div class="spinner"></div>
+                        <h4>PROCESSING</h4>
+                    </div>
+
+                    <div id="resultState" class="result-content hidden">
+                        <div class="prediction-header">
+                            <div class="prediction-meta">
+                                <span class="meta-label">Classification</span>
+                                <h2 id="predictionClass">Dog</h2>
+                            </div>
+                        </div>
+
+                        <!-- Meter gauge -->
+                        <div class="confidence-gauge">
+                            <div class="gauge-label-row">
+                                <span>Confidence</span>
+                                <strong id="confidenceText">99.42%</strong>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div id="confidenceBar" class="progress-bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-label">Probability</span>
+                                <strong id="rawProbText">0.9942</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Latency</span>
+                                <strong id="inferenceTimeText">0.12s</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Dimensions</span>
+                                <strong id="dimensionsText">224x224</strong>
+                            </div>
+                            <div class="metric-item top-preds-item">
+                                <span class="metric-label">Top Alternatives</span>
+                                <ul id="topPredictionsList" class="top-predictions">
+                                    <!-- Populated by JS -->
+                                </ul>
+                            </div>
+                        </div>
+                        <button type="button" id="downloadResultBtn" class="btn btn-secondary btn-block"
+                            style="margin-top: 24px; border: 1px solid var(--text-secondary);">
+                            DOWNLOAD REPORT (TXT)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Model Performance Analytics Section -->
+        <section id="analytics" class="analytics-section">
+            <div class="section-header">
+                <h2>Analytics</h2>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="card plot-card">
+                    <h4>Accuracy / Epoch</h4>
+                    <img src="/plots/accuracy_vs_epoch.png"
+                        onerror="this.src='https://via.placeholder.com/600x350/000000/ffffff?text=NO+DATA'"
+                        alt="Accuracy Plot">
+                </div>
+                <div class="card plot-card">
+                    <h4>Loss / Epoch</h4>
+                    <img src="/plots/loss_vs_epoch.png"
+                        onerror="this.src='https://via.placeholder.com/600x350/000000/ffffff?text=NO+DATA'"
+                        alt="Loss Plot">
+                </div>
+                <div class="card plot-card">
+                    <h4>Confusion Matrix</h4>
+                    <img src="/plots/confusion_matrix.png"
+                        onerror="this.src='https://via.placeholder.com/600x350/000000/ffffff?text=NO+DATA'"
+                        alt="Confusion Matrix">
+                </div>
+                <div class="card plot-card">
+                    <h4>ROC Curve</h4>
+                    <img src="/plots/roc_curve.png"
+                        onerror="this.src='https://via.placeholder.com/600x350/000000/ffffff?text=NO+DATA'"
+                        alt="ROC Curve">
+                </div>
+            </div>
+        </section>
+
+        <!-- Prediction History Table Section -->
+        <section id="history" class="history-section">
+            <div class="section-header">
+                <h2>History</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button id="downloadHistoryBtn" class="btn btn-secondary btn-sm">DOWNLOAD TXT</button>
+                    <button id="clearHistoryBtn" class="btn btn-secondary btn-sm">CLEAR</button>
+                </div>
+            </div>
+
+            <div class="card history-card">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>SEQ</th>
+                                <th>TIME</th>
+                                <th>CLASS</th>
+                                <th>CONF</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <tr class="empty-row">
+                                <td colspan="5" class="text-center">NO DATA</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Documentation Section -->
+        <section id="docs" class="docs-section" style="margin-bottom: 80px;">
+            <div class="section-header">
+                <h2>Documentation</h2>
+            </div>
+            <div class="card docs-card" style="padding: 40px; text-align: left;">
+                <h3 style="margin-bottom: 15px; font-size: 1.5rem; color: #fff;">About Pet Classifier AI</h3>
+                <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 25px;">
+                    Pet Classifier is an advanced artificial intelligence web application designed to accurately identify pets, animals, and objects from user-uploaded images. 
+                    It seamlessly processes images in real-time, delivering highly accurate predictions alongside detailed confidence metrics and system analytics.
+                </p>
+
+                <hr style="border-color: #333; margin: 30px 0;">
+
+                <h3 style="margin-bottom: 15px; font-size: 1.5rem; color: #fff;">Technology Stack</h3>
+                <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 15px;">The platform is engineered using a robust, modern technology stack:</p>
+                <ul style="margin-left: 20px; color: var(--text-secondary); margin-bottom: 25px; line-height: 1.6;">
+                    <li style="margin-bottom: 8px;"><strong style="color: #fff;">Backend (Python & Flask):</strong> Handles routing, API endpoints, and efficient image preprocessing.</li>
+                    <li style="margin-bottom: 8px;"><strong style="color: #fff;">Machine Learning (TensorFlow):</strong> Powers the deep neural network architecture for inference.</li>
+                    <li style="margin-bottom: 8px;"><strong style="color: #fff;">Frontend (HTML5, CSS3, JS):</strong> Provides a sleek, responsive, single-page application (SPA) experience with a minimalist aesthetic.</li>
+                </ul>
+
+                <hr style="border-color: #333; margin: 30px 0;">
+
+                <h3 style="margin-bottom: 15px; font-size: 1.5rem; color: #fff;">How the AI is Trained</h3>
+                <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 15px;">
+                    The core intelligence of this application is driven by <strong style="color: #fff;">MobileNetV2</strong>, a state-of-the-art convolutional neural network (CNN) developed by Google.
+                </p>
+                <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 15px;">
+                    Unlike rudimentary models trained on small custom datasets, this platform utilizes <strong style="color: #fff;">Transfer Learning</strong>. The model comes pre-trained on the massive <em>ImageNet</em> dataset—which contains over 1.4 million images across 1,000 distinct object categories.
+                </p>
+                <ul style="margin-left: 20px; color: var(--text-secondary); margin-top: 15px; line-height: 1.6;">
+                    <li style="margin-bottom: 8px;"><strong style="color: #fff;">Feature Extraction:</strong> As an image passes through the network's layers, it extracts complex patterns—starting from simple edges and shapes, building up to complex textures like fur, eyes, and specific structural shapes of animal breeds.</li>
+                    <li style="margin-bottom: 8px;"><strong style="color: #fff;">Classification Mapping:</strong> The system automatically maps the model's 1,000 granular categories (e.g., "Siberian Husky", "Tabby Cat", "Sports Car") into our simplified high-level groups (Dog, Cat, or Not a Pet).</li>
+                    <li style="margin-bottom: 8px;"><strong style="color: #fff;">High-Efficiency Inference:</strong> Because MobileNetV2 uses depthwise separable convolutions, it achieves this high accuracy with incredibly low latency, often processing images in a fraction of a second on standard CPUs without requiring expensive graphics cards.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>SYSTEM ONLINE</p>
+        </footer>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

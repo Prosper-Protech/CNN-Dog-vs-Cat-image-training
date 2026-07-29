@@ -1,0 +1,7 @@
+Flask
+Werkzeug
+tensorflow-cpu
+Pillow
+numpy
+matplotlib
+gunicorn

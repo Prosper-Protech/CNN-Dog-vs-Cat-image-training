@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.cache/
+
+# Ignore datasets and uploaded images
+dataset/
+static/uploads/
+logs/
+history/
+
+# Ignore local models since we use pre-trained ImageNet
+models/
+
+# Ignore IDE specific
+.vscode/
+.idea/
