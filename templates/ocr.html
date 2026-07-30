@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="api-key" content="{{ internal_api_key }}">
+    <title>Intelligent OCR & Document AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Quill.js for Rich Text Editor -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container" style="max-width: 1400px;">
+        <!-- Navigation Header -->
+        <header class="navbar">
+            <div class="logo">
+                <span>OCR AI BY PROSPER NJI</span>
+            </div>
+            <nav class="nav-links">
+                <a href="/#classifier">Pet Predictor</a>
+                <a href="/ocr" class="active">OCR AI</a>
+            </nav>
+        </header>
+
+        <!-- OCR Section -->
+        <main class="hero-section">
+            <div class="hero-header">
+                <h1>Intelligent Document OCR</h1>
+                <p>Upload a document image or PDF for AI-powered text extraction and layout reconstruction.</p>
+            </div>
+
+            <div class="classifier-grid">
+                <!-- Dropzone Uploader Card -->
+                <div class="card upload-card">
+                    <div class="card-header">
+                        <h3>Original Document</h3>
+                        <span class="text-muted">JPG, PNG, PDF</span>
+                    </div>
+
+                    <form id="ocrUploadForm" class="upload-form">
+                        <div id="ocrDropzone" class="dropzone" style="min-height: 400px;">
+                            <input type="file" id="ocrImageInput" name="file"
+                                accept="image/jpeg,image/png,image/jpg,image/bmp,application/pdf" hidden>
+
+                            <div id="ocrDropzoneContent" class="dropzone-content">
+                                <div class="upload-icon-wrapper">+</div>
+                                <h4>SELECT OR DRAG DOCUMENT</h4>
+                                <span class="file-limits">MAX 16 MB</span>
+                            </div>
+
+                            <div id="ocrPreviewContainer" class="preview-container hidden">
+                                <img id="ocrImagePreview" src="" alt="Selected Preview" style="max-height: 500px;">
+                                <div id="ocrPdfPreview" class="hidden" style="padding: 50px; background: #222; text-align:center;">
+                                    <h2 style="color:white;">PDF File Selected</h2>
+                                    <p id="pdfName"></p>
+                                </div>
+                                <button type="button" id="ocrRemoveImageBtn" class="btn-remove" title="Remove image">X</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="ocrProcessBtn" class="btn btn-primary btn-block" disabled>
+                            RECONSTRUCT DOCUMENT
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Reconstructed Document Editor -->
+                <div class="card result-card" style="flex: 1.5; display: flex; flex-direction: column;">
+                    <div class="card-header">
+                        <h3>Editable Reconstruction</h3>
+                        <span id="ocrStatusBadge" class="badge badge-success">READY</span>
+                    </div>
+
+                    <div id="ocrPlaceholderState" class="result-placeholder" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+                        <h4>AWAITING INPUT</h4>
+                        <p>Upload a document to extract text and structure.</p>
+                    </div>
+
+                    <div id="ocrLoadingState" class="result-loading hidden" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+                        <div class="spinner"></div>
+                        <h4>PROCESSING DOCUMENT</h4>
+                        <p class="text-muted">Extracting text and analyzing layout... This may take a moment.</p>
+                    </div>
+
+                    <div id="ocrResultState" class="result-content hidden" style="flex: 1; display: flex; flex-direction: column;">
+                        
+                        <div class="metrics-grid" style="margin-bottom: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                            <div class="metric-item">
+                                <span class="metric-label">Confidence</span>
+                                <strong id="ocrConfidenceText">0%</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Words</span>
+                                <strong id="ocrWordCountText">0</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Lines</span>
+                                <strong id="ocrLineCountText">0</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Latency</span>
+                                <strong id="ocrLatencyText">0s</strong>
+                            </div>
+                        </div>
+
+                        <div id="editor-container" style="height: 380px; background: white; color: black; border-radius: 4px; overflow-y: auto;">
+                            <!-- Quill editor will be injected here -->
+                        </div>
+
+                        <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                            <button type="button" class="btn btn-secondary btn-block" onclick="exportDocument('docx')">EXPORT DOCX</button>
+                            <button type="button" class="btn btn-secondary btn-block" onclick="exportDocument('pdf')">EXPORT PDF</button>
+                            <button type="button" class="btn btn-secondary btn-block" onclick="exportDocument('txt')">EXPORT TXT</button>
+                            <button type="button" class="btn btn-secondary btn-block" onclick="exportDocument('html')">EXPORT HTML</button>
+                            <button type="button" class="btn btn-secondary btn-block" onclick="exportDocument('md')">EXPORT MD</button>
+                            <button type="button" class="btn btn-secondary btn-block" onclick="exportDocument('json')">EXPORT JSON</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer class="footer">
+            <p>OCR SYSTEM ONLINE</p>
+        </footer>
+    </div>
+
+    <!-- Quill JS -->
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Main OCR JavaScript -->
+    <script src="{{ url_for('static', filename='js/ocr.js') }}"></script>
+</body>
+</html>

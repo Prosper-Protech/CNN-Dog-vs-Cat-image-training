@@ -31,6 +31,9 @@ class Config:
     
     STATIC_DIR: Path = BASE_DIR / "static"
     UPLOAD_DIR: Path = STATIC_DIR / "uploads"
+    OCR_UPLOAD_DIR: Path = STATIC_DIR / "ocr_uploads"
+    OCR_EXPORT_DIR: Path = STATIC_DIR / "ocr_exports"
+    OCR_ALLOWED_EXTENSIONS: set = field(default_factory=lambda: {"jpg", "jpeg", "png", "bmp", "tiff", "pdf"})
     
     # Image & Dataset Parameters
     IMAGE_SIZE: Tuple[int, int] = (150, 150)
@@ -83,6 +86,8 @@ class Config:
             self.PLOT_DIR,
             self.LOG_DIR,
             self.UPLOAD_DIR,
+            self.OCR_UPLOAD_DIR,
+            self.OCR_EXPORT_DIR,
         ]
         for directory in directories:
             directory.mkdir(parents=True, exist_ok=True)

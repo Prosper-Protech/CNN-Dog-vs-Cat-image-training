@@ -2,6 +2,13 @@
 Flask Web Application and REST API Gateway for Dog vs Cat Image Classifier.
 """
 
+import os
+os.environ['KMP_DUPLICATE_LIB_OK'] = 'TRUE'
+import cv2
+cv2.setNumThreads(0)
+import torch
+torch.set_num_threads(1)
+
 import time
 from pathlib import Path
 from typing import Dict, Any
@@ -11,23 +18,28 @@ from werkzeug.utils import secure_filename
 from config import config
 from src.logger import get_logger
 from src.utils import is_valid_image, create_synthetic_dataset
-from src.predict import DogCatPredictor
+from src.utils import is_valid_image, create_synthetic_dataset
 from src.dataset import DatasetLoader
+from src.auth import require_api_key, get_internal_key
 
 logger = get_logger("FlaskServer")
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.config["MAX_CONTENT_LENGTH"] = config.MAX_CONTENT_LENGTH
 
+from src.ocr.routes import ocr_bp
+app.register_blueprint(ocr_bp)
+
 # Global Predictor Instance Lazy-loaded
 _predictor: Any = None
 
 
-def get_predictor() -> DogCatPredictor:
+def get_predictor() -> Any:
     """Lazy load predictor singleton."""
     global _predictor
     if _predictor is None:
         try:
+            from src.predict import DogCatPredictor
             _predictor = DogCatPredictor()
         except Exception as e:
             logger.error(f"Failed to load predictor: {e}")
@@ -38,7 +50,7 @@ def get_predictor() -> DogCatPredictor:
 @app.route("/")
 def index():
     """Render main web dashboard."""
-    return render_template("index.html")
+    return render_template("index.html", internal_api_key=get_internal_key())
 
 
 @app.route("/plots/<filename>")
@@ -80,6 +92,7 @@ def predict():
 
 
 @app.route("/api/v1/predict", methods=["POST"])
+@require_api_key
 def api_predict():
     """REST API endpoint for single or batch prediction."""
     if "file" not in request.files:
@@ -143,4 +156,4 @@ def request_entity_too_large(error):
 if __name__ == "__main__":
     config.ensure_directories()
     logger.info(f"Starting Flask Server on http://{config.FLASK_HOST}:{config.FLASK_PORT}")
-    app.run(host=config.FLASK_HOST, port=config.FLASK_PORT, debug=config.FLASK_DEBUG)
+    app.run(host=config.FLASK_HOST, port=config.FLASK_PORT, debug=config.FLASK_DEBUG, threaded=False, use_reloader=False)

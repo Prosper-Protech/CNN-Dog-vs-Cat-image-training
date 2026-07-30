@@ -3,12 +3,18 @@ __pycache__/
 *.pyc
 .DS_Store
 .cache/
+.tmp/
+.pip_cache/
 
 # Ignore datasets and uploaded images
 dataset/
 static/uploads/
+static/ocr_uploads/
+static/ocr_exports/
 logs/
 history/
+reports/
+plots/
 
 # Ignore local models since we use pre-trained ImageNet
 models/
@@ -16,3 +22,7 @@ models/
 # Ignore IDE specific
 .vscode/
 .idea/
+
+# Ignore local databases and temp test scripts
+api_keys.db
+test_*.py

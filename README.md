@@ -18,6 +18,13 @@ Designed with software engineering best practices: modular architecture, data au
 - **REST API Endpoints**: Production-ready endpoints for single and batch predictions (`/api/v1/predict`), health check (`/api/v1/health`), and statistics (`/api/v1/stats`).
 - **Complete Test Suite**: Automated unit tests built with `pytest`.
 
+### 📄 Intelligent OCR & Document AI (New Module)
+- **Advanced OCR Engine**: Powered by PaddleOCR for high-accuracy text extraction from printed and handwritten documents.
+- **Layout Reconstruction**: Automatically detects paragraphs, headings, and lists using LayoutParser and computer vision.
+- **Rich Text Editor**: A built-in live editable preview of the reconstructed document before exporting.
+- **Multi-Format Export**: Export reconstructed documents directly to Word (`.docx`), PDF (`.pdf`), Markdown (`.md`), HTML (`.html`), and Plain Text (`.txt`).
+- **PDF & Image Support**: Accepts multi-page PDFs, scanned images, and camera photos.
+
 ---
 
 ## 📁 Directory Structure
@@ -38,7 +45,15 @@ DogCatCNN/
 │   ├── cnn.py                 # Custom CNN & MobileNetV2 Architecture Definitions
 │   ├── train.py               # Complete Model Training Pipeline
 │   ├── evaluate.py            # Metrics Evaluation & Plot Generation
-│   └── predict.py             # Single & Batch Image Inference Wrapper
+│   ├── predict.py             # Single & Batch Image Inference Wrapper
+│   └── ocr/                   # Intelligent OCR & Document Reconstruction Module
+│       ├── __init__.py
+│       ├── image_enhancement.py # OpenCV Preprocessing & Deskewing
+│       ├── layout_detection.py  # LayoutParser Bounding Box Detection
+│       ├── ocr_engine.py        # PaddleOCR Text Extraction Engine
+│       ├── document_builder.py  # Markdown Formatting & Reconstruction
+│       ├── exporters.py         # Export to DOCX, PDF, HTML, etc.
+│       └── routes.py            # Flask API Endpoints for OCR
 │
 ├── dataset/                   # Dataset Directory
 │   ├── train/ (cats/, dogs/)

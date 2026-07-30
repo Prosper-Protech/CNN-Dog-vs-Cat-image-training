@@ -5,3 +5,12 @@ Pillow
 numpy
 matplotlib
 gunicorn
+easyocr
+torch
+torchvision
+opencv-python
+python-docx
+reportlab
+pdf2image
+markdown
+beautifulsoup4
